@@ -116,8 +116,13 @@
   </div>
 
   <label class="field">
-    <span>Máximo de mensajes a capturar</span>
-    <input type="number" id="maxMessages" value="300" min="20" max="5000" step="50" />
+    <span>Cantidad de mensajes a capturar</span>
+    <select id="maxMessages">
+      <option value="0" selected>Todo el chat (sin límite)</option>
+      <option value="500">Últimos 500 mensajes</option>
+      <option value="1500">Últimos 1,500 mensajes</option>
+      <option value="5000">Últimos 5,000 mensajes</option>
+    </select>
   </label>
 
   <label class="field">
