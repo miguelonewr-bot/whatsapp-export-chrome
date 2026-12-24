@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "notes": "v1.2.0: Diseño Apple Minimalist (popup, pill superior y HTML estilo iMessage), sin botón estorboso en WhatsApp.",
+  "version": "1.2.1",
+  "notes": "v1.2.1: Mejora la carga de historial completo en chats largos (espera carga de WhatsApp al llegar arriba).",
   "downloadUrl": "https://github.com/miguelonewr-bot/whatsapp-export-chrome/archive/refs/heads/main.zip",
   "repoUrl": "https://github.com/miguelonewr-bot/whatsapp-export-chrome"
 }
