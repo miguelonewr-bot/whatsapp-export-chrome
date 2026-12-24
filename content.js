@@ -145,7 +145,7 @@
         const style = getComputedStyle(cur);
         if (
           (style.overflowY === "auto" || style.overflowY === "scroll") &&
-          cur.scrollHeight >= cur.clientHeight
+          cur.scrollHeight > cur.clientHeight + 10
         ) {
           scrollContainer = cur;
           break;
@@ -405,10 +405,14 @@
       updateStatus(`Iniciando captura de "${title}"...`);
 
       let noNewRounds = 0;
-      const MAX_NO_NEW_ROUNDS = 5;
+      const MAX_NO_NEW_ROUNDS = 8;
 
-      // Start from bottom (latest) or current position and scroll up
+      // Start from bottom (latest) so we capture the full timeline upward
+      scrollContainer.scrollTop = scrollContainer.scrollHeight;
+      await sleep(200);
+
       while (!stopRequested && orderedMessages.length < maxMessages) {
+        const prevScrollHeight = scrollContainer.scrollHeight;
         const nodes = Array.from(main.querySelectorAll("[data-id]"));
         // Skip already-captured nodes BEFORE extracting DOM/media
         const unseenNodes = nodes.filter((node) => {
@@ -435,7 +439,10 @@
           // Since we scroll UP, newly discovered messages are older -> prepend
           orderedMessages = [...batchOrdered, ...orderedMessages];
           noNewRounds = 0;
-        } else {
+        } else if (scrollContainer.scrollHeight > prevScrollHeight) {
+          // WhatsApp expanded history height, keep going
+          noNewRounds = 0;
+        } else if (scrollContainer.scrollTop <= 10) {
           noNewRounds++;
         }
 
@@ -448,14 +455,27 @@
           break;
         }
 
-        if (scrollContainer.scrollTop <= 5 && noNewRounds >= MAX_NO_NEW_ROUNDS) {
+        const isLoadingHistory = Boolean(main.querySelector('[role="progressbar"]'));
+        if (
+          scrollContainer.scrollTop <= 10 &&
+          !isLoadingHistory &&
+          noNewRounds >= MAX_NO_NEW_ROUNDS
+        ) {
           break;
         }
 
-        // Fast scroll up in large chunks; wait slightly longer only at top boundary
-        const step = Math.max(900, Math.floor(scrollContainer.clientHeight * 1.5));
-        scrollContainer.scrollTop = Math.max(0, scrollContainer.scrollTop - step);
-        await sleep(scrollContainer.scrollTop <= 5 ? 550 : 280);
+        // Scroll up in overlapping 75% viewport chunks so no messages are skipped
+        const step = Math.max(400, Math.floor(scrollContainer.clientHeight * 0.75));
+        if (scrollContainer.scrollTop <= 10) {
+          // Nudge top boundary to trigger WhatsApp Web's lazy history loader
+          scrollContainer.scrollTop = 2;
+          await sleep(40);
+          scrollContainer.scrollTop = 0;
+          await sleep(700);
+        } else {
+          scrollContainer.scrollTop = Math.max(0, scrollContainer.scrollTop - step);
+          await sleep(260);
+        }
       }
 
       if (maxMessages !== Infinity && orderedMessages.length > maxMessages) {
