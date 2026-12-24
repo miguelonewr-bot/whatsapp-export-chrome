@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WhatsApp Export Pro (HTML + Multimedia + Traductor)",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Descarga chats de WhatsApp Web en HTML visual con multimedia incrustada y traducción automática de portugués a español.",
   "permissions": [
     "activeTab",
