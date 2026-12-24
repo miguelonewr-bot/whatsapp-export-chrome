@@ -49,18 +49,23 @@ async function translateOne(text) {
  */
 async function translateBatch(texts, mode = "auto_pt") {
   const results = new Array(texts.length);
-  const CONCURRENCY = 5;
+  const CONCURRENCY = 15;
 
   for (let i = 0; i < texts.length; i += CONCURRENCY) {
     const slice = texts.slice(i, i + CONCURRENCY);
     const batchOut = await Promise.all(
       slice.map(async (orig) => {
+        const trimmed = (orig || "").trim();
+        // Skip messages with no letters (only emojis, numbers, punctuation, or pure URLs)
+        if (!trimmed || !/\p{L}/u.test(trimmed) || /^https?:\/\/\S+$/i.test(trimmed)) {
+          return { translated: "", detectedLang: "", show: false };
+        }
         const { translated, detectedLang, error } = await translateOne(orig);
         if (error || !translated) {
           return { translated: "", detectedLang: "", show: false };
         }
         const sameText =
-          translated.trim().toLowerCase() === (orig || "").trim().toLowerCase();
+          translated.trim().toLowerCase() === trimmed.toLowerCase();
 
         let show = false;
         if (mode === "all_to_es") {
@@ -81,7 +86,7 @@ async function translateBatch(texts, mode = "auto_pt") {
     }
 
     if (i + CONCURRENCY < texts.length) {
-      await new Promise((r) => setTimeout(r, 80));
+      await new Promise((r) => setTimeout(r, 15));
     }
   }
 
