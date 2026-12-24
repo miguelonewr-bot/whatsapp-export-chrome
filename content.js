@@ -389,7 +389,9 @@
     stopRequested = false;
 
     const { main, title, scrollContainer } = chat;
-    const maxMessages = Number(options.maxMessages) || 500;
+    const rawMax = options.maxMessages;
+    const maxMessages =
+      rawMax === "0" || rawMax === 0 || !rawMax ? Infinity : Number(rawMax) || Infinity;
     const includeMedia = options.includeMedia !== false;
     const translateMode = options.translateMode || "auto_pt"; // 'auto_pt' | 'all_to_es' | 'none'
     const theme = options.theme || "dark";
@@ -403,16 +405,25 @@
       updateStatus(`Iniciando captura de "${title}"...`);
 
       let noNewRounds = 0;
-      const MAX_NO_NEW_ROUNDS = 4;
+      const MAX_NO_NEW_ROUNDS = 5;
 
       // Start from bottom (latest) or current position and scroll up
       while (!stopRequested && orderedMessages.length < maxMessages) {
-        const prevCount = collectedMap.size;
         const nodes = Array.from(main.querySelectorAll("[data-id]"));
-        const batchOrdered = [];
+        // Skip already-captured nodes BEFORE extracting DOM/media
+        const unseenNodes = nodes.filter((node) => {
+          const did = node.getAttribute("data-id");
+          return !did || !collectedMap.has(did);
+        });
 
-        for (const node of nodes) {
-          const msg = await extractMessageNode(node, title, includeMedia, mediaCache);
+        const extracted = await Promise.all(
+          unseenNodes.map((node) =>
+            extractMessageNode(node, title, includeMedia, mediaCache)
+          )
+        );
+
+        const batchOrdered = [];
+        for (const msg of extracted) {
           if (!msg) continue;
           if (!collectedMap.has(msg.id)) {
             collectedMap.set(msg.id, msg);
@@ -428,8 +439,9 @@
           noNewRounds++;
         }
 
+        const limitLabel = maxMessages === Infinity ? "todo el chat" : `límite ${maxMessages}`;
         updateStatus(
-          `📥 Capturando mensajes: ${orderedMessages.length} (límite ${maxMessages})...`
+          `📥 Capturando mensajes: ${orderedMessages.length} (${limitLabel})...`
         );
 
         if (orderedMessages.length >= maxMessages || stopRequested) {
@@ -440,13 +452,13 @@
           break;
         }
 
-        // Scroll up smoothly in chunks so lazy media & rows render
-        const step = Math.max(450, Math.floor(scrollContainer.clientHeight * 0.8));
+        // Fast scroll up in large chunks; wait slightly longer only at top boundary
+        const step = Math.max(900, Math.floor(scrollContainer.clientHeight * 1.5));
         scrollContainer.scrollTop = Math.max(0, scrollContainer.scrollTop - step);
-        await sleep(850);
+        await sleep(scrollContainer.scrollTop <= 5 ? 550 : 280);
       }
 
-      if (orderedMessages.length > maxMessages) {
+      if (maxMessages !== Infinity && orderedMessages.length > maxMessages) {
         orderedMessages = orderedMessages.slice(orderedMessages.length - maxMessages);
       }
 
@@ -474,7 +486,7 @@
         });
 
         if (texts.length > 0) {
-          const CHUNK = 40;
+          const CHUNK = 80;
           for (let i = 0; i < texts.length; i += CHUNK) {
             updateStatus(
               `🌐 Traduciendo mensajes (${Math.min(i + CHUNK, texts.length)}/${texts.length})...`
@@ -569,8 +581,13 @@
         </div>
 
         <label class="wa-exp-field">
-          <span>Máximo de mensajes a capturar</span>
-          <input type="number" id="wa-exp-max" class="wa-exp-input" value="300" min="20" max="5000" step="50" />
+          <span>Cantidad de mensajes a capturar</span>
+          <select id="wa-exp-max" class="wa-exp-select">
+            <option value="0" selected>Todo el chat (sin límite)</option>
+            <option value="500">Últimos 500 mensajes</option>
+            <option value="1500">Últimos 1,500 mensajes</option>
+            <option value="5000">Últimos 5,000 mensajes</option>
+          </select>
         </label>
 
         <label class="wa-exp-field">
