@@ -530,127 +530,77 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
 
-      updateStatus(`✅ ¡Listo! ${orderedMessages.length} mensajes descargados en HTML.`);
+      updateStatus(`✅ ¡Listo! ${orderedMessages.length} mensajes descargados.`, "done");
     } catch (err) {
-      updateStatus(`❌ Error: ${err.message}`);
+      updateStatus(`Error: ${err.message}`, "error");
     } finally {
       isExporting = false;
       stopRequested = false;
-      syncHudButtons();
+      syncPillState();
     }
   }
 
-  /* -------------------- Floating HUD -------------------- */
+  /* -------------------- Apple-minimalist Top Pill -------------------- */
 
-  let hudPanel, statusBox, startBtn, stopBtn;
+  let pillEl, pillTextEl, pillStopBtn, pillCloseBtn;
 
-  function syncHudButtons() {
-    if (!startBtn || !stopBtn) return;
-    startBtn.disabled = isExporting;
-    stopBtn.disabled = !isExporting;
-  }
-
-  function injectHUD() {
-    if (document.getElementById("wa-export-hud")) return;
-
-    const hud = document.createElement("div");
-    hud.id = "wa-export-hud";
-    hud.innerHTML = `
-      <button id="wa-export-fab" title="Descargar chat en HTML">
-        <span>📥</span>
-        <span>Exportar HTML</span>
-      </button>
-      <div id="wa-export-panel">
-        <div class="wa-exp-header">
-          <span class="wa-exp-title">WhatsApp Export Pro</span>
-          <button class="wa-exp-close" id="wa-exp-close" title="Cerrar">&times;</button>
-        </div>
-
-        <label class="wa-exp-field">
-          <span>Traducción (Portugués → Español)</span>
-          <select id="wa-exp-translate" class="wa-exp-select">
-            <option value="auto_pt" selected>Traducir si está en portugués (Auto)</option>
-            <option value="all_to_es">Traducir cualquier idioma al español</option>
-            <option value="none">No traducir</option>
-          </select>
-        </label>
-
-        <div class="wa-exp-row">
-          <label for="wa-exp-media">Incluir multimedia (fotos/audio)</label>
-          <input type="checkbox" id="wa-exp-media" checked />
-        </div>
-
-        <label class="wa-exp-field">
-          <span>Cantidad de mensajes a capturar</span>
-          <select id="wa-exp-max" class="wa-exp-select">
-            <option value="0" selected>Todo el chat (sin límite)</option>
-            <option value="500">Últimos 500 mensajes</option>
-            <option value="1500">Últimos 1,500 mensajes</option>
-            <option value="5000">Últimos 5,000 mensajes</option>
-          </select>
-        </label>
-
-        <label class="wa-exp-field">
-          <span>Tema inicial del HTML</span>
-          <select id="wa-exp-theme" class="wa-exp-select">
-            <option value="dark" selected>Oscuro (WhatsApp Dark)</option>
-            <option value="light">Claro (WhatsApp Light)</option>
-          </select>
-        </label>
-
-        <div class="wa-exp-status" id="wa-exp-status">
-          Abre un chat y pulsa <b>Descargar HTML</b>.
-        </div>
-
-        <div class="wa-exp-actions">
-          <button class="wa-exp-btn wa-exp-btn-primary" id="wa-exp-start">Descargar HTML</button>
-          <button class="wa-exp-btn wa-exp-btn-danger" id="wa-exp-stop" disabled>Detener</button>
-        </div>
-      </div>
+  function ensurePill() {
+    if (pillEl) return;
+    pillEl = document.createElement("div");
+    pillEl.id = "wa-export-pill";
+    pillEl.innerHTML = `
+      <span id="wa-pill-dot"></span>
+      <span id="wa-pill-text">Preparando...</span>
+      <button id="wa-pill-stop" type="button">Detener</button>
+      <button id="wa-pill-close" type="button" title="Cerrar">&times;</button>
     `;
+    document.body.appendChild(pillEl);
 
-    document.body.appendChild(hud);
+    pillTextEl = document.getElementById("wa-pill-text");
+    pillStopBtn = document.getElementById("wa-pill-stop");
+    pillCloseBtn = document.getElementById("wa-pill-close");
 
-    const fab = document.getElementById("wa-export-fab");
-    hudPanel = document.getElementById("wa-export-panel");
-    statusBox = document.getElementById("wa-exp-status");
-    startBtn = document.getElementById("wa-exp-start");
-    stopBtn = document.getElementById("wa-exp-stop");
-
-    fab.addEventListener("click", () => {
-      hudPanel.classList.add("open");
-      fab.style.display = "none";
-    });
-
-    document.getElementById("wa-exp-close").addEventListener("click", () => {
-      hudPanel.classList.remove("open");
-      fab.style.display = "flex";
-    });
-
-    startBtn.addEventListener("click", () => {
-      const options = {
-        translateMode: document.getElementById("wa-exp-translate").value,
-        includeMedia: document.getElementById("wa-exp-media").checked,
-        maxMessages: document.getElementById("wa-exp-max").value,
-        theme: document.getElementById("wa-exp-theme").value
-      };
-      syncHudButtons();
-      startBtn.disabled = true;
-      stopBtn.disabled = false;
-      runExport(options, (msg) => {
-        if (statusBox) statusBox.textContent = msg;
-      });
-    });
-
-    stopBtn.addEventListener("click", () => {
+    pillStopBtn.addEventListener("click", () => {
       stopRequested = true;
-      if (statusBox) statusBox.textContent = "⏹️ Deteniendo y generando HTML...";
+      pillTextEl.textContent = "Deteniendo y generando HTML...";
+      pillStopBtn.style.display = "none";
+    });
+
+    pillCloseBtn.addEventListener("click", () => {
+      pillEl.classList.remove("visible", "done", "error");
     });
   }
 
-  injectHUD();
+  function syncPillState() {
+    if (!pillEl) return;
+    if (isExporting) {
+      pillStopBtn.style.display = "inline-block";
+      pillCloseBtn.style.display = "none";
+    } else {
+      pillStopBtn.style.display = "none";
+      pillCloseBtn.style.display = "inline-block";
+    }
+  }
 
-  // Also allow popup.js to trigger export
+  function showPillStatus(text, state = "running") {
+    ensurePill();
+    pillEl.classList.remove("done", "error");
+    if (state === "done") pillEl.classList.add("done");
+    if (state === "error") pillEl.classList.add("error");
+    pillEl.classList.add("visible");
+    pillTextEl.textContent = text;
+    syncPillState();
+
+    if (state === "done") {
+      setTimeout(() => {
+        if (!isExporting && pillEl) {
+          pillEl.classList.remove("visible");
+        }
+      }, 6000);
+    }
+  }
+
+  // Listen to popup.js commands
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg?.type === "PING_WA") {
       const chat = getActiveChatInfo();
@@ -658,18 +608,15 @@
       return;
     }
     if (msg?.type === "START_EXPORT") {
-      if (hudPanel) {
-        hudPanel.classList.add("open");
-        const fab = document.getElementById("wa-export-fab");
-        if (fab) fab.style.display = "none";
-      }
-      runExport(msg.options || {}, (status) => {
-        if (statusBox) statusBox.textContent = status;
+      showPillStatus("Iniciando exportación...", "running");
+      runExport(msg.options || {}, (status, state) => {
+        showPillStatus(status, state || "running");
       });
       sendResponse({ ok: true });
     }
     if (msg?.type === "STOP_EXPORT") {
       stopRequested = true;
+      showPillStatus("Deteniendo y generando HTML...", "running");
       sendResponse({ ok: true });
     }
   });
