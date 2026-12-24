@@ -1,7 +1,7 @@
 /**
  * HTML Generator — WhatsApp Export Pro
- * Produces a self-contained, responsive, WhatsApp-style HTML file
- * with embedded multimedia, bilingual PT->ES toggle, search, and lightbox.
+ * Apple Messages / macOS Minimalist Design
+ * Self-contained HTML with embedded multimedia, bilingual PT->ES toggle, search, and lightbox.
  */
 
 window.WAExportHTML = (() => {
@@ -16,7 +16,6 @@ window.WAExportHTML = (() => {
 
   function formatText(str) {
     const escaped = escapeHtml(str);
-    // Linkify URLs
     const linked = escaped.replace(
       /(https?:\/\/[^\s<]+)/g,
       '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
@@ -25,14 +24,13 @@ window.WAExportHTML = (() => {
   }
 
   const SENDER_COLORS = [
-    "#53bdeb",
-    "#06cf9c",
-    "#e542a3",
-    "#ff9a3c",
-    "#a78bfa",
-    "#f87171",
-    "#34d399",
-    "#fbbf24"
+    "#007AFF",
+    "#34C759",
+    "#AF52DE",
+    "#FF9500",
+    "#FF2D55",
+    "#5856D6",
+    "#00C7BE"
   ];
 
   function getSenderColor(name) {
@@ -63,7 +61,7 @@ window.WAExportHTML = (() => {
           return `<div class="media-wrap audio-wrap"><audio controls preload="metadata" src="${item.dataUrl}"></audio></div>`;
         }
         if (item.type === "audio_placeholder") {
-          return `<div class="media-card">🎙️ Nota de voz (${escapeHtml(item.duration)}) <span class="muted-hint">· Reproduce el audio en WhatsApp antes de exportar para incrustarlo</span></div>`;
+          return `<div class="media-card">🎙️ Nota de voz · ${escapeHtml(item.duration)}</div>`;
         }
         if (item.type === "document") {
           return `<div class="media-card">📄 ${escapeHtml(item.label)}</div>`;
@@ -73,7 +71,7 @@ window.WAExportHTML = (() => {
       .join("");
   }
 
-  function generate({ chatTitle, exportedAt, messages, theme = "dark" }) {
+  function generate({ chatTitle, exportedAt, messages, theme = "light" }) {
     const initials = (chatTitle || "W")
       .split(/\s+/)
       .slice(0, 2)
@@ -135,15 +133,14 @@ window.WAExportHTML = (() => {
         return `
           ${datePill}
           <div class="msg-row ${dirClass}" data-media="${hasMedia}" data-search="${searchBlob}">
-            <div class="bubble ${dirClass}">
+            <div class="bubble-wrap ${dirClass}">
               ${senderHtml}
-              ${quoteHtml}
-              ${mediaHtml}
-              ${textHtml}
-              <div class="msg-meta">
-                <span>${escapeHtml(m.time || "")}</span>
-                ${m.isOutgoing ? '<span class="ticks">✓✓</span>' : ""}
+              <div class="bubble ${dirClass}">
+                ${quoteHtml}
+                ${mediaHtml}
+                ${textHtml}
               </div>
+              <div class="msg-meta">${escapeHtml(m.time || "")}</div>
             </div>
           </div>
         `;
@@ -152,10 +149,10 @@ window.WAExportHTML = (() => {
 
     const langControls =
       translatedCount > 0
-        ? `<select id="langMode" class="ctrl-select" title="Modo de idioma">
-             <option value="bilingual" selected>🌐 Bilingüe (ES + Original)</option>
-             <option value="es">🇪🇸 Solo Español</option>
-             <option value="orig">🇧🇷 Solo Original</option>
+        ? `<select id="langMode" class="ctrl-select" title="Idioma">
+             <option value="bilingual" selected>Bilingüe</option>
+             <option value="es">Español</option>
+             <option value="orig">Original</option>
            </select>`
         : "";
 
@@ -164,44 +161,47 @@ window.WAExportHTML = (() => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WhatsApp — ${escapeHtml(chatTitle)}</title>
+  <title>${escapeHtml(chatTitle)} — Chat</title>
   <style>
     :root {
-      --bg-app: #0b141a;
-      --bg-header: #202c33;
-      --bg-in: #202c33;
-      --bg-out: #005c4b;
-      --bg-quote: rgba(0, 0, 0, 0.22);
-      --bg-pill: #182229;
-      --bg-input: #2a3942;
-      --text-main: #e9edef;
-      --text-muted: #8696a0;
-      --accent: #00a884;
-      --border: #2a3942;
-      --link: #53bdeb;
+      --bg-app: #ffffff;
+      --bg-header: rgba(255, 255, 255, 0.78);
+      --bg-in: #e9e9eb;
+      --text-in: #1d1d1f;
+      --bg-out: #007aff;
+      --text-out: #ffffff;
+      --bg-quote-in: rgba(0, 0, 0, 0.05);
+      --bg-quote-out: rgba(255, 255, 255, 0.16);
+      --bg-input: rgba(118, 118, 128, 0.12);
+      --text-main: #1d1d1f;
+      --text-muted: #86868b;
+      --accent: #007aff;
+      --border: rgba(0, 0, 0, 0.08);
     }
 
-    html[data-theme="light"] {
-      --bg-app: #efeae2;
-      --bg-header: #f0f2f5;
-      --bg-in: #ffffff;
-      --bg-out: #d9fdd3;
-      --bg-quote: rgba(0, 0, 0, 0.06);
-      --bg-pill: #ffffff;
-      --bg-input: #ffffff;
-      --text-main: #111b21;
-      --text-muted: #667781;
-      --accent: #008069;
-      --border: #d1d7db;
-      --link: #027eb5;
+    html[data-theme="dark"] {
+      --bg-app: #000000;
+      --bg-header: rgba(28, 28, 30, 0.78);
+      --bg-in: #262629;
+      --text-in: #f5f5f7;
+      --bg-out: #0a84ff;
+      --text-out: #ffffff;
+      --bg-quote-in: rgba(255, 255, 255, 0.07);
+      --bg-quote-out: rgba(255, 255, 255, 0.16);
+      --bg-input: rgba(118, 118, 128, 0.24);
+      --text-main: #f5f5f7;
+      --text-muted: #8e8e93;
+      --accent: #0a84ff;
+      --border: rgba(255, 255, 255, 0.1);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background: var(--bg-app);
       color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -212,14 +212,15 @@ window.WAExportHTML = (() => {
       top: 0;
       z-index: 50;
       background: var(--bg-header);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 12px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
     }
 
     .chat-id {
@@ -229,27 +230,28 @@ window.WAExportHTML = (() => {
     }
 
     .avatar {
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #00a884, #008069);
+      background: linear-gradient(145deg, #8e8e93, #636366);
       color: #fff;
-      font-weight: 700;
-      font-size: 16px;
+      font-weight: 600;
+      font-size: 14px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
 
     .chat-title {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
     }
 
     .chat-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .controls {
@@ -262,45 +264,44 @@ window.WAExportHTML = (() => {
     .ctrl-input, .ctrl-select, .ctrl-btn {
       background: var(--bg-input);
       color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 13px;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-family: inherit;
       outline: none;
     }
 
-    .ctrl-input { min-width: 200px; }
-    .ctrl-btn { cursor: pointer; font-weight: 600; }
+    .ctrl-input { min-width: 190px; }
+    .ctrl-input::placeholder { color: var(--text-muted); }
+    .ctrl-btn { cursor: pointer; font-weight: 500; transition: opacity 0.15s ease; }
+    .ctrl-btn:hover { opacity: 0.85; }
     .ctrl-btn.active {
       background: var(--accent);
       color: #fff;
-      border-color: var(--accent);
     }
 
     .chat-container {
       width: 100%;
-      max-width: 960px;
+      max-width: 820px;
       margin: 0 auto;
-      padding: 20px 16px 60px;
+      padding: 24px 18px 72px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .date-sep {
       display: flex;
       justify-content: center;
-      margin: 14px 0 8px;
+      margin: 18px 0 8px;
     }
 
     .date-sep span {
-      background: var(--bg-pill);
       color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 8px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
     }
 
     .msg-row {
@@ -311,46 +312,51 @@ window.WAExportHTML = (() => {
     .msg-row.out { justify-content: flex-end; }
     .msg-row.hidden { display: none; }
 
+    .bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: min(74%, 560px);
+    }
+    .bubble-wrap.in { align-items: flex-start; }
+    .bubble-wrap.out { align-items: flex-end; }
+
+    .sender-name {
+      font-size: 11px;
+      font-weight: 600;
+      margin: 0 0 3px 12px;
+    }
+
     .bubble {
-      max-width: min(76%, 640px);
-      padding: 8px 11px 6px;
-      border-radius: 10px;
-      position: relative;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+      padding: 9px 14px;
+      border-radius: 18px;
       word-wrap: break-word;
       overflow-wrap: anywhere;
     }
 
     .bubble.in {
       background: var(--bg-in);
-      border-top-left-radius: 2px;
-    }
-    .bubble.out {
-      background: var(--bg-out);
-      border-top-right-radius: 2px;
+      color: var(--text-in);
+      border-bottom-left-radius: 5px;
     }
 
-    .sender-name {
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 3px;
+    .bubble.out {
+      background: var(--bg-out);
+      color: var(--text-out);
+      border-bottom-right-radius: 5px;
     }
 
     .quote-box {
-      background: var(--bg-quote);
-      border-left: 3px solid var(--accent);
-      border-radius: 6px;
-      padding: 5px 8px;
+      border-radius: 10px;
+      padding: 6px 10px;
       margin-bottom: 6px;
-      font-size: 12.5px;
+      font-size: 12px;
+      border-left: 2.5px solid currentColor;
     }
-    .quote-author {
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 2px;
-    }
+    .bubble.in .quote-box { background: var(--bg-quote-in); }
+    .bubble.out .quote-box { background: var(--bg-quote-out); }
+    .quote-author { font-weight: 600; margin-bottom: 2px; opacity: 0.9; }
     .quote-text {
-      color: var(--text-muted);
+      opacity: 0.75;
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
@@ -359,16 +365,18 @@ window.WAExportHTML = (() => {
 
     .msg-text {
       font-size: 14.5px;
-      line-height: 1.45;
+      line-height: 1.42;
+      letter-spacing: -0.005em;
     }
-    .msg-text a { color: var(--link); }
+    .bubble.in a { color: var(--accent); }
+    .bubble.out a { color: #ffffff; text-decoration: underline; }
 
     .msg-orig {
-      margin-top: 6px;
-      padding-top: 5px;
-      border-top: 1px dashed rgba(134, 150, 160, 0.35);
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(128, 128, 128, 0.22);
       font-size: 12.5px;
-      color: var(--text-muted);
+      opacity: 0.78;
       line-height: 1.38;
       display: flex;
       gap: 6px;
@@ -376,17 +384,15 @@ window.WAExportHTML = (() => {
     }
 
     .lang-badge {
-      background: rgba(0, 168, 132, 0.18);
-      color: var(--accent);
-      font-size: 10px;
+      background: rgba(128, 128, 128, 0.22);
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 4px;
+      padding: 2px 5px;
+      border-radius: 5px;
       flex-shrink: 0;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
-    /* Language display modes */
     body.mode-es .lang-orig { display: none; }
     body.mode-orig .lang-es { display: none; }
     body.mode-orig .lang-orig {
@@ -394,80 +400,70 @@ window.WAExportHTML = (() => {
       padding-top: 0;
       border-top: none;
       font-size: 14.5px;
-      color: var(--text-main);
+      opacity: 1;
     }
 
-    .media-wrap {
-      margin: 4px 0 6px;
-    }
+    .media-wrap { margin: 2px 0 4px; }
     .chat-img {
       max-width: 100%;
       max-height: 360px;
-      border-radius: 8px;
+      border-radius: 12px;
       display: block;
       cursor: zoom-in;
     }
     .chat-sticker {
-      width: 140px;
+      width: 130px;
       height: auto;
       display: block;
     }
     .chat-video {
       max-width: 100%;
       max-height: 360px;
-      border-radius: 8px;
+      border-radius: 12px;
       display: block;
     }
     .audio-wrap audio {
-      width: 260px;
+      width: 240px;
       max-width: 100%;
-      height: 38px;
+      height: 36px;
     }
     .media-card {
-      background: var(--bg-quote);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
-      margin: 4px 0 6px;
-    }
-    .muted-hint {
-      color: var(--text-muted);
-      font-size: 11.5px;
+      background: rgba(128, 128, 128, 0.14);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      margin: 2px 0 4px;
     }
 
     .msg-meta {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin: 3px 10px 0;
     }
-    .ticks { color: #53bdeb; font-weight: 700; }
 
-    /* Lightbox */
     #lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 999;
-      padding: 20px;
+      padding: 24px;
       cursor: zoom-out;
     }
     #lightbox.open { display: flex; }
     #lightbox img {
-      max-width: 95vw;
+      max-width: 94vw;
       max-height: 92vh;
-      border-radius: 8px;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
     }
 
     @media (max-width: 640px) {
-      .bubble { max-width: 88%; }
+      .bubble-wrap { max-width: 86%; }
       .ctrl-input { min-width: 140px; flex: 1; }
     }
   </style>
@@ -478,15 +474,15 @@ window.WAExportHTML = (() => {
       <div class="avatar">${escapeHtml(initials)}</div>
       <div>
         <div class="chat-title">${escapeHtml(chatTitle)}</div>
-        <div class="chat-sub">${messages.length} mensajes · ${mediaCount} multimedia · ${translatedCount} traducidos · Exportado el ${escapeHtml(exportedAt)}</div>
+        <div class="chat-sub">${messages.length} mensajes · ${mediaCount} multimedia${translatedCount ? ` · ${translatedCount} traducidos` : ""} · ${escapeHtml(exportedAt)}</div>
       </div>
     </div>
 
     <div class="controls">
-      <input id="searchBox" class="ctrl-input" type="search" placeholder="🔍 Buscar en el chat..." />
-      <button id="mediaFilterBtn" class="ctrl-btn" type="button">🖼️ Solo multimedia</button>
+      <input id="searchBox" class="ctrl-input" type="search" placeholder="Buscar" />
+      <button id="mediaFilterBtn" class="ctrl-btn" type="button">Multimedia</button>
       ${langControls}
-      <button id="themeBtn" class="ctrl-btn" type="button">🌓 Tema</button>
+      <button id="themeBtn" class="ctrl-btn" type="button">Tema</button>
     </div>
   </header>
 
